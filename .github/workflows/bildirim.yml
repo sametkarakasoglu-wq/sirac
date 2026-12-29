@@ -1,0 +1,22 @@
+name: SİRÂC bildirimi
+# Saatler UTC. Türkiye: 08.47 sabah, cuma 10.47, 19.47 kandil, 22.47 gece. GitHub geciktirebildiği için biraz erken kuruldu.
+on:
+  schedule:
+    - cron: '47 5 * * *'
+    - cron: '47 7 * * 5'
+    - cron: '47 16 * * *'
+    - cron: '47 19 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: bildirim
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node bildirim/gonder.mjs
+        env:
+          SIRAC_BILDIRIM: ${{ secrets.SIRAC_BILDIRIM }}
+          CRON: ${{ github.event.schedule }}

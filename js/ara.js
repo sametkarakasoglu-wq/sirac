@@ -1,0 +1,44 @@
+/* Tek arama: sure, meal, hadis, siyer, dört halife, namaz duaları, tarih ve kişiler aynı kutudan aranır. */
+window.ARAUI=({ac,cub,sah,esc,ik,canlan,V,D,HAD,mealAl,mealAdi,kucuk,yukle,sakYerel,sakin,YOL})=>{
+const $=(q,k)=>k.querySelector(q),$$=(q,k)=>[...k.querySelectorAll(q)];D.arS=D.arS||[];
+const nr=t=>' '+kucuk(String(t)).replace(/[«»“”"(){}\[\].,;:!?·–—/]/g,' ').replace(/\s+/g,' ').trim()+' ';
+/* kaynaklar: [başlık, anahtar, kayıtlar]; kayıt: g (nereye), u (üst satır), t (metin), a (alt satır), b (sayfada bulunacak metin) */
+let HZ=null;const hazir=()=>HZ||(HZ=(async()=>{const[m,Y]=await Promise.all([mealAl(),yukle()]),K=[];const ek=(ad,k,l)=>K.push({ad,k,l:l.map(x=>({...x,n:(h=>nr(h)+(/[-’']/.test(h)?nr(h.replace(/[-’']/g,' ')):''))((x.u||'')+' '+x.t+' '+(x.a||'')),nu:nr(x.u||x.t)}))});
+ ek('Sureler','kuran',V.sureler.map((s,i)=>({g:`oku|${i+1}/0`,u:s[0]+' suresi',t:`${s[4]?'Mekke':'Medine'} · ${s[2]} ayet`,k:1})));
+ const N=window.NAMAZ;ek('Namaz ve dualar','dua',[...N.hepsi.filter(i=>!N.M[i].s).map(i=>({g:'nduam|'+i,u:N.M[i].ad,t:N.M[i].an||(N.M[i].ok||[]).join(' '),a:N.M[i].ne})),...N.V.map((v,i)=>({g:'nvakit|'+i,u:v.ad+' namazı',t:v.oz})),{g:'nnerede|',u:'Namazda nerede ne okunur',t:'Tekbirden selama, Türkçe okunuşlarıyla'},{g:'ezber|',u:'Ezber Köşesi',t:'Namazda okunanları ezberle'}]);
+ ek('Hadis ve sözler','hadis',V.hadis.map(h=>({g:'hadis|'+h.id,t:h.t,a:h.kim+' · '+h.k})));
+ const okuyucu=(S,git)=>S.b.flatMap(b=>[{g:git+'|'+b.id,u:b.ad,t:b.o,a:S.kitap[b.ki][0]+' · '+b.t,k:1},...b.x.filter(x=>x[0]==='p'||x[0]==='s').map(x=>({g:git+'|'+b.id,t:x[1],a:x[0]==='s'?`${x[2]} · ${b.ad}`:b.ad,b:x[1]}))]);
+ ek('Efendimizin hayatı','siyer',okuyucu(window.SIYER,'siyerb'));ek('Dört halife','halife',okuyucu(window.HALIFE,'halb'));
+ ek('Tarih ve şahsiyetler','tarih',[...window.TARIH.hepsi.map(o=>({g:'iz|'+o.id,u:o.ad,t:o.o||o.t,a:o.t})),...V.kisi.map((k,i)=>({g:'kisi|'+i,u:k.n,t:`Kur’an’da ${k.c} kez geçer`}))]);
+ ek('Ayetler','kuran',m.flatMap((s,c)=>s.map((t,i)=>i&&s[i-1]===t?null:{g:`ayet|${c+1}:${i+1}`,t,a:`${V.sureler[c][0]} ${i+1}`}).filter(Boolean)));return K})().catch(e=>{HZ=null;throw e}));
+/* aranan sözün geçtiği yeri bulup çevresini göster, sözü parlat */
+const kes=(t,w)=>{let s='',h=[];for(let i=0;i<t.length;i++){const c=kucuk(t[i]);for(const _ of c)h.push(i);s+=/[«»“”"(){}\[\].,;:!?·–—/\s]/.test(t[i])?' ':c;if(/[«»“”"(){}\[\].,;:!?·–—/\s]/.test(t[i])&&!c)h.push(i)}
+ const y=[];for(const q of w){let i=-1;while((i=s.indexOf(q,i+1))>=0){if(i===0||s[i-1]===' '){let e=i+q.length;while(e<s.length&&s[e]!==' ')e++;y.push([h[i],(h[e-1]??t.length-1)+1])}}}
+ y.sort((a,b)=>a[0]-b[0]);let a=0,z=t.length;if(t.length>190){a=Math.max(0,(y[0]?y[0][0]:0)-70);if(a)a=t.indexOf(' ',a)+1;z=Math.min(t.length,a+185);if(z<t.length)z=t.lastIndexOf(' ',z)}
+ let o=a?'… ':'',p=a;for(const[x,e]of y){if(x<p||e>z)continue;o+=esc(t.slice(p,x))+'<mark>'+esc(t.slice(x,e))+'</mark>';p=e}return o+esc(t.slice(p,z))+(z<t.length?' …':'')};
+const bul=(K,q)=>{const w=nr(q).trim().split(' ').filter(Boolean);if(!w.length)return[];const tam=' '+w.join(' ');return K.map(k=>{const l=[];for(const x of k.l){if(!w.every(a=>x.n.includes(' '+a)))continue;let p=x.nu.startsWith(tam)?9:x.nu.includes(tam)?6:0;if(w.length>1&&x.n.includes(tam))p+=3;p+=x.k?1:0;l.push([p,x])}l.sort((a,b)=>b[0]-a[0]);return{ad:k.ad,k:k.k,l:l.map(x=>x[1])}}).filter(k=>k.l.length).map(k=>({...k,w}))};
+/* doğrudan bulma: 2:255, Bakara 255, 36, Ayetel Kürsi gibi */
+const AD=[[['ayetelkursi','ayetulkursi','ayetkursi','ayetelkursu'],'a2:255'],[['amenerrasulu','amenerresulu','amenerrasul'],'a2:285'],[['kulhuvallahu','kulhuvallah','kulhuallahu'],'s112'],[['kuleuzubirabbilfelak'],'s113'],[['kuleuzubirabbinnas'],'s114'],[['elemterakeyfe','elemtera'],'s105'],[['liilafikureys','liilafi'],'s106'],[['innaataynakelkevser','innaataynake'],'s108'],[['kulyaeyyuhelkafirun'],'s109']];
+const sade=t=>kucuk(String(t)).replace(/[^a-z0-9]/g,'');
+const dog=(K,q)=>{const L=n=>K.find(k=>k.ad===n)?.l||[],gec=c=>c>=1&&c<=114,ay=(c,a)=>{if(!gec(c)||a<1||a>V.sureler[c-1][2])return null;const A=L('Ayetler');let x=null;for(let j=a;j>=1&&!x;j--)x=A.find(y=>y.g===`ayet|${c}:${j}`);return x?{...x,g:`ayet|${c}:${a}`,u:`${V.sureler[c-1][0]} suresi, ${a}. ayet`}:null},su=c=>gec(c)?L('Sureler').find(y=>y.g===`oku|${c}/0`):null;
+ const t=q.trim(),z=sade(t);let x=null,m=t.match(/^(\d{1,3})\s*[:.\/\- ]\s*(\d{1,3})$/);
+ if(m)x=ay(+m[1],+m[2]);else if(/^\d{1,3}$/.test(t))x=su(+t);
+ else if((m=t.match(/^(.+?)\s*(\d{1,3})$/))&&sade(m[1]).length>=3){const n=sade(m[1]),c=1+V.sureler.findIndex(s=>sade(s[0])===n),c2=c||1+V.sureler.findIndex(s=>sade(s[0]).startsWith(n));if(c2)x=ay(c2,+m[2])}
+ if(!x&&z.length>=6){const h=AD.find(([l])=>l.some(k=>k===z||k.startsWith(z)));if(h)x=h[1][0]==='a'?ay(...h[1].slice(1).split(':').map(Number)):su(+h[1].slice(1))}
+ return x?[{ad:'Aradığın',k:'kuran',l:[x],w:[]}]:[]};
+const ONERI=['sabır','anne','şükür','rızık','adalet','Bedir','Kudüs','umut','komşu','kıtlık'];
+const FL=[['','Hepsi'],['kuran','Kur’an'],['hadis','Hadis'],['siyer','Siyer'],['halife','Halifeler'],['dua','Namaz'],['tarih','Tarih']];
+let sonQ='',sonF='';
+function sayfa(){return ac('arb',`<div class="ar-u"><button class="yuv" data-geri aria-label="Geri">${ik('sol')}</button><label class="trA">${ik('ara')}<input type="search" id="ar-q" placeholder="Ne arıyorsun?" aria-label="Uygulamanın tamamında ara" autocomplete="off" enterkeyhint="search"></label></div><div class="ar-f" role="group" aria-label="Nerede aransın">${FL.map(([k,a])=>`<button class="cip" data-f="${k}" aria-pressed="${k===sonF}">${a}</button>`).join('')}</div><div class="ic ar-s" aria-live="polite"></div>`,e=>{const I=$('#ar-q',e),S=$('.ar-s',e);let K=null,z=0,R=[];
+ const bos=()=>{S.innerHTML=`${D.arS.length?`<h2>Son aradıkların</h2><div class="sar">${D.arS.map(q=>`<button class="cip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:''}<h2>Bir yerden başla</h2><div class="sar">${ONERI.map(q=>`<button class="cip" data-q="${q}">${q}</button>`).join('')}</div><p class="kk">Kur’an mealinde, hadislerde, Efendimizin hayatında, dört halifede, namaz dualarında ve tarihte aynı anda arar.</p>`};
+ const satir=(x,w)=>`<button class="ar-k" data-git="${x.g}"${x.b?` data-b="${esc(x.b.slice(0,60))}"`:''}>${x.u?`<b>${kes(x.u,w)}</b>`:''}<span class="ar-t${x.u?' u':''}">${kes(x.t,w)}</span>${x.a?`<span class="ref">${esc(x.a)}</span>`:''}</button>`;
+ const ciz=()=>{const q=I.value.trim();sonQ=q;if(nr(q).trim().length<2)return bos();if(!K)return S.innerHTML='<div class="bekle"></div>';R=[...dog(K,q),...bul(K,q)].filter(k=>!sonF||k.k===sonF);const t=R.reduce((a,k)=>a+k.l.length,0);S.innerHTML=R.length?`<p class="kk">${t} yerde bulundu${sonF?'':', '+R.length+' bölümde'}</p>`+R.map((k,i)=>`<section><h2>${k.ad}<em>${k.l.length}</em></h2><div>${k.l.slice(0,sonF?30:4).map(x=>satir(x,k.w)).join('')}</div>${k.l.length>(sonF?30:4)?`<button class="btn ince kucuk" data-tum="${i}">${k.l.length-(sonF?30:4)} sonuç daha</button>`:''}</section>`).join(''):`<div class="nz-bos"><p>“${esc(q)}” hiçbir yerde geçmiyor.</p></div><p class="k">Kelimenin kısa hâlini dene. Örneğin “sabrediyorum” yerine “sabr”.</p>`};
+ const hatir=()=>{const q=I.value.trim();if(q.length<2)return;D.arS=[q,...D.arS.filter(x=>x!==q)].slice(0,6);sakYerel()};
+ I.value=sonQ;I.oninput=()=>{clearTimeout(z);z=setTimeout(ciz,180)};I.onkeydown=k=>{if(k.key==='Enter'){hatir();I.blur();ciz()}};
+ $('.ar-f',e).onclick=v=>{const b=v.target.closest('[data-f]');if(!b)return;sonF=b.dataset.f;$$('.ar-f .cip',e).forEach(x=>x.setAttribute('aria-pressed',x===b));ciz()};
+ S.addEventListener('click',v=>{const o=v.target.closest('[data-q]');if(o){I.value=o.dataset.q;hatir();return ciz()}const t=v.target.closest('[data-tum]');if(t){const k=R[+t.dataset.tum],d=t.previousElementSibling,n=d.children.length;d.insertAdjacentHTML('beforeend',k.l.slice(n,n+40).map(x=>satir(x,k.w)).join(''));const kal=k.l.length-d.children.length;if(kal>0)t.textContent=kal+' sonuç daha';else t.remove();return}
+  const r=v.target.closest('.ar-k');if(!r)return;hatir();const b=r.dataset.b;if(b)goster(b)});
+ bos();if(sonQ)ciz();hazir().then(k=>{K=k;if(e.isConnected&&nr(I.value).trim().length>1)ciz()}).catch(()=>{if(e.isConnected)S.innerHTML='<p class="k">Metinler yüklenemedi. Bağlantını kontrol edip tekrar dene.</p>'});setTimeout(()=>{if(e.isConnected&&!sonQ)I.focus({preventScroll:true})},sakin?0:700)})}
+/* açılan bölümde bulunan cümleye in */
+function goster(b){let n=0;const t=setInterval(()=>{const s=[...document.querySelectorAll('#sybl')].pop();const p=s&&[...s.querySelectorAll('.syx p,.syx blockquote')].find(x=>x.textContent.includes(b));if(p){clearInterval(t);setTimeout(()=>{p.classList.add('v');p.closest('.gor')?.classList.add('v');p.scrollIntoView({block:'center'});p.classList.add('ar-p')},sakin?0:760)}else if(++n>60)clearInterval(t)},100)}
+return{sayfa,hazir,bul,ara:async q=>bul(await hazir(),q)}};

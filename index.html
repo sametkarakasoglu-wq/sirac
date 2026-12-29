@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SİRÂC</title>
+<meta name="description" content="SİRÂC: Kur’an, hadis, ilim ve ibadet.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1728">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SİRÂC">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="simge/180.png">
+<link rel="icon" href="simge/192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cormorant+Garamond:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Figtree:wght@400;500;600&family=Noto+Naskh+Arabic&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preload" as="image" fetchpriority="high" href="gorsel/kapi.webp">
+<link rel="preload" as="image" fetchpriority="high" href="gorsel/logo.webp">
+<link rel="preload" as="image" fetchpriority="high" href="gorsel/cini.webp">
+<script>/* seçilen renk teması ilk çizimden önce yüklenir */
+(function(){var t='';try{t=localStorage.getItem('nur.tema')||'';if(t==='vakit'){window.TEMAV=1;t=localStorage.getItem('nur.vt')||''}}catch(e){}if(!/^(zumrut|bordo|kahve|tan|gun|aksam)$/.test(t))t='';window.TEMA=t;
+window.temaYok=function(l){l.remove();window.TEMA='';['nur','sinema'].forEach(function(a){var k=document.createElement('link');k.rel='stylesheet';k.className='tcss';k.href='css/'+a+'.css';document.head.appendChild(k)})};
+document.write(t?'<link rel="stylesheet" class="tcss" href="css/tema-'+t+'.css" onerror="temaYok(this)">':'<link rel="stylesheet" class="tcss" href="css/nur.css"><link rel="stylesheet" class="tcss" href="css/sinema.css">')})();</script>
+<noscript><link rel="stylesheet" href="css/nur.css"><link rel="stylesheet" href="css/sinema.css"></noscript>
+</head>
+<body>
+<div id="app">
+  <div id="sekmeler">
+    <main class="sekme" id="ana" aria-label="Ana Sayfa"></main>
+    <main class="sekme" id="kuran" aria-label="Kur’an"></main>
+    <main class="sekme" id="hadis" aria-label="Hadis"></main>
+    <main class="sekme" id="ilim" aria-label="İlim"></main>
+    <main class="sekme" id="ibadet" aria-label="İbadet"></main>
+  </div>
+  <nav id="gez" aria-label="Bölümler"></nav>
+  <div id="sayfalar"></div>
+  <div id="ortu"></div>
+  <div id="panel" role="dialog" aria-label="Ayrıntı"><button id="tut" aria-label="Kapat"></button><div id="pic"></div></div>
+  <div id="kitap" aria-hidden="true"></div>
+  <div id="kapi" aria-hidden="true" hidden></div>
+  <div id="karsila" hidden></div>
+  <div id="acilis"></div>
+  <div id="secim" hidden><img src="gorsel/logo-nun.webp" alt=""><h2>Telefonunda “Hareketi Azalt” açık</h2><p class="k">SİRÂC hareketli sahnelerle tasarlandı. Nasıl açılsın?</p><button class="btn dolu" data-s="1">Sinematik aç</button><button class="btn ince" data-s="0">Sakin aç</button></div>
+  <div id="bil" role="status"></div>
+</div>
+<script>
+(function(){var A='nur.v1',d={};try{d=JSON.parse(localStorage.getItem(A)||'{}')}catch(e){/* bozuk kayıt: kopyası saklanır, yedek açılır */try{localStorage.setItem(A+'.bozuk',localStorage.getItem(A));d=JSON.parse(localStorage.getItem(A+'.yedek')||'{}')}catch(x){d={}}}
+var az=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function yukle(){window.SAKIN=d.sinema===0||(az&&d.sinema!==1);if(window.SAKIN)document.documentElement.classList.add('sakin');['veri/temel.js','js/altin.js','js/isik.js','js/ezan.js','js/yaprak.js','js/kitap.js','js/mushaf.js','js/hatim.js','js/gece.js','js/ozel.js','js/gok.js','js/nur.js','js/kur.js'].forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;s.onerror=function(){if(document.getElementById('inh'))return;var k=document.createElement('div');k.id='inh';k.setAttribute('role','alert');k.style.cssText='position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center;background:#0b1728;color:#f0e7d3;font:500 18px/1.5 system-ui';k.innerHTML='<p>Uygulamanın bir parçası inmedi. İnternetini kontrol edip yeniden dene.<br>Kayıtların duruyor.</p><button class="btn dolu">Yeniden dene</button>';k.lastChild.onclick=function(){location.reload()};document.body.appendChild(k)};document.body.appendChild(s)})}
+if(az&&d.sinema==null){var k=document.getElementById('secim');k.hidden=false;k.querySelectorAll('button').forEach(function(b){b.onclick=function(){d.sinema=+b.dataset.s;try{localStorage.setItem(A,JSON.stringify(d))}catch(e){}k.hidden=true;yukle()}})}else yukle()})();
+</script>
+</body>
+</html>
