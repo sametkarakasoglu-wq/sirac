@@ -25,9 +25,9 @@
 window.temaYok=function(l){l.remove();window.TEMA='';['nur','sinema'].forEach(function(a){var k=document.createElement('link');k.rel='stylesheet';k.className='tcss';k.href='css/'+a+'.css';document.head.appendChild(k)})};
 document.write(t?'<link rel="stylesheet" class="tcss" href="css/tema-'+t+'.css" onerror="temaYok(this)">':'<link rel="stylesheet" class="tcss" href="css/nur.css"><link rel="stylesheet" class="tcss" href="css/sinema.css">')})();</script>
 <script>/* iPhone, ana ekrandan açılan uygulamaya boyu üst çubuk kadar eksik verir; gerçek ekran boyu kullanılır */
-(function(){if(navigator.standalone!==true)return;var K=document.documentElement,g=Object.getOwnPropertyDescriptor(window,'innerHeight'),al=function(){return g&&g.get?g.get.call(window):K.clientHeight},tam=function(){var h=al(),e=screen.height,f=e-h;return innerWidth<e&&f>0&&f<=120?e:h};
-var kur=function(){var h=tam();if(h!==al()){K.classList.add('tamek');K.style.setProperty('--tam',h+'px')}};try{Object.defineProperty(window,'innerHeight',{configurable:true,get:tam})}catch(e){}kur();addEventListener('resize',kur);addEventListener('pageshow',kur)})()</script>
-<style>html.tamek,html.tamek body{height:var(--tam)}html.tamek body{transform:translateZ(0)}</style>
+(function(){if(navigator.standalone!==true)return;var K=document.documentElement,g=Object.getOwnPropertyDescriptor(window,'innerHeight'),al=function(){var i=g&&g.get?g.get.call(window):K.clientHeight;return Math.min(i,K.clientHeight||i)},tam=function(){var h=al(),e=screen.height,f=e-h;return innerWidth<e&&f>0&&f<=120?e:h};
+var kur=function(){var h=tam();if(h!==al()){K.classList.add('tamek');K.style.setProperty('--tam',h+'px')}};try{Object.defineProperty(window,'innerHeight',{configurable:true,get:tam})}catch(e){}kur();document.addEventListener('DOMContentLoaded',kur);setTimeout(kur,600);addEventListener('resize',kur);addEventListener('pageshow',kur)})()</script>
+<style>html.tamek,html.tamek body{height:var(--tam)}html.tamek body{transform:translateZ(0)}html.tamek #gez{bottom:24px}</style>
 <noscript><link rel="stylesheet" href="css/nur.css"><link rel="stylesheet" href="css/sinema.css"></noscript>
 </head>
 <body>

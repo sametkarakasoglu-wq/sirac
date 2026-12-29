@@ -705,7 +705,7 @@ html .kart:not(.v) .isn,html .kart:not(.v) .knd,html .kart:not(.v) .htk{animatio
 
 /* altın SİRÂC yazısı ve altın selam */
 .soz{display:block;height:auto;max-width:calc(100% + 8px);margin-left:-4px;filter:brightness(1.14) drop-shadow(0 1px 1px rgba(15,8,6,.9)) drop-shadow(0 2px 7px rgba(15,8,6,.8))}
-.selam::before{content:"";position:absolute;z-index:-1;inset:-70px calc(var(--ic)*-1) -46px;background:linear-gradient(rgba(22,11,8,.72),rgba(22,11,8,.66) 62%,transparent);pointer-events:none}.og-h .selam::before{inset:-78px -30px -46px}
+.selam::before{content:"";position:absolute;z-index:-1;inset:calc(-74px - var(--ust)) calc(var(--ic)*-1) -46px;background:linear-gradient(rgba(22,11,8,.72),rgba(22,11,8,.66) 62%,transparent);pointer-events:none}.og-h .selam::before{inset:calc(-78px - var(--ust)) -30px -46px}
 .selam .k{margin-top:4px}.og-h .soz{margin:0 auto}
 .tepe .nur{position:relative;background:none;line-height:0}.tepe .nur img{width:112px;height:auto;filter:drop-shadow(0 2px 5px rgba(18,9,6,.7))}
 .selam .altn{position:relative;width:fit-content;max-width:100%}

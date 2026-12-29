@@ -8,6 +8,8 @@
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); yukle = e; }); addEventListener('appinstalled', () => { yukle = null; S()?.bil('SİRÂC ana ekranına yüklendi'); });
   const kur = async () => { if (yukle) { const y = yukle; yukle = null; y.prompt(); const c = await y.userChoice.catch(() => null); if (c?.outcome !== 'accepted') yukle = y; return; } anlat(); };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(r => { kayit = r; setInterval(() => r.update().catch(() => {}), 36e5); }).catch(() => {});
+  /* yeni sürüm inince: kapı ekranındayken hemen geçilir, okurken bölünmez */
+  if (navigator.serviceWorker?.controller) { let bir = 0; navigator.serviceWorker.addEventListener('controllerchange', () => { if (bir++) return; const a = $('#acilis'); if (a && a.style.display !== 'none' && a.innerHTML) location.reload(); else setTimeout(() => S()?.bil('Yeni sürüm hazır. Uygulamayı kapatıp açınca gelecek'), 800); }); }
   navigator.storage?.persist?.().catch(() => {});
   /* bildirimin "nerede kaldık" diyebilmesi için yer, telefonun içinde saklanır; hiçbir yere gönderilmez */
   const kutu = () => new Promise((ok, no) => { const r = indexedDB.open('sirac', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
