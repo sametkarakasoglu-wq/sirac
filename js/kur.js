@@ -3,7 +3,10 @@
   'use strict';
   const kurulu = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
   const $ = (q, k = document) => k.querySelector(q), S = () => window.SIRAC, DEPO = 'https://github.com/sametkarakasoglu-wq/sirac/settings/secrets/actions/new';
-  let kayit = null;
+  let kayit = null, yukle = null;
+  /* Android ve bilgisayar: tek dokunuşla kurulum. iPhone buna izin vermez, orada adımlar gösterilir */
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); yukle = e; }); addEventListener('appinstalled', () => { yukle = null; S()?.bil('SİRÂC ana ekranına yüklendi'); });
+  const kur = async () => { if (yukle) { const y = yukle; yukle = null; y.prompt(); const c = await y.userChoice.catch(() => null); if (c?.outcome !== 'accepted') yukle = y; return; } anlat(); };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(r => { kayit = r; setInterval(() => r.update().catch(() => {}), 36e5); }).catch(() => {});
   navigator.storage?.persist?.().catch(() => {});
   /* bildirimin "nerede kaldık" diyebilmesi için yer, telefonun içinde saklanır; hiçbir yere gönderilmez */
@@ -16,7 +19,7 @@
   navigator.serviceWorker?.addEventListener('message', e => git(e.data?.git)); { const m = /[#&]ac=([^&]+)/.exec(location.hash); if (m) { history.replaceState(null, '', location.pathname); git(decodeURIComponent(m[1])); } }
   /* ana ekrana ekleme anlatımı */
   const PAY = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7l4-3.500L16 7M7 11H5.500v9.500h13V11H17"/></svg>';
-  const anlat = () => S().panel(`<h2>Ana ekrana ekle</h2><p class="k">SİRÂC kendi simgesiyle durur, tam ekran açılır ve bildirim gönderebilir.</p><ol class="krl">${ios ? `<li><b>Paylaş ${PAY}</b><span>Safari’de alttaki ya da adresin yanındaki düğme. Görünmüyorsa önce ••• düğmesine dokun.</span></li><li><b>Ana Ekrana Ekle</b><span>Listede aşağı kaydır, bul ve dokun.</span></li><li><b>Ekle</b><span>Sağ üstte. SİRÂC artık ana ekranında, oradan aç.</span></li>` : '<li><b>Tarayıcının menüsü</b><span>Üç noktaya dokun.</span></li><li><b>Uygulamayı yükle</b><span>Ya da “Ana ekrana ekle”.</span></li>'}</ol>`);
+  const anlat = () => S().panel(`<h2>Uygulama olarak yükle</h2><p class="k">SİRÂC ana ekranında kendi simgesiyle durur, tam ekran açılır ve bildirim gönderebilir.${ios ? ' iPhone bunu yalnız senin elinle yaptırıyor, üç dokunuş yeter.' : ''}</p><ol class="krl">${ios ? `<li><b>Paylaş ${PAY}</b><span>Safari’de alttaki ya da adresin yanındaki düğme. Görünmüyorsa önce ••• düğmesine dokun.</span></li><li><b>Ana Ekrana Ekle</b><span>Listede aşağı kaydır, bul ve dokun.</span></li><li><b>Ekle</b><span>Sağ üstte. SİRÂC artık ana ekranında, oradan aç.</span></li>` : '<li><b>Tarayıcının menüsü</b><span>Üç noktaya dokun.</span></li><li><b>Uygulamayı yükle</b><span>Ya da “Ana ekrana ekle”.</span></li>'}</ol>`);
   if (!kurulu && !localStorage.getItem('nur.kurg')) { const w = setInterval(() => { if (!S() || $('#acilis').style.display !== 'none' || !$('#karsila').hidden || $('#panel').classList.contains('acik')) return; clearInterval(w); try { localStorage.setItem('nur.kurg', '1'); } catch (e) {} setTimeout(anlat, 1400); }, 700); }
   /* bildirim: tek seferlik kod. Anahtar telefonda üretilir, yalnız sahibinin GitHub gizli kutusuna yapıştırılır */
   const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -36,5 +39,5 @@
     $('.bld', s).onclick = async () => { if (!await izin()) return; durum(); setTimeout(async () => { const r = await navigator.serviceWorker.ready; r.active.postMessage({ dene: 1 }); S().bil('Gönderildi'); }, 500); };
   }
   /* Ayarlar'a iki satır ekle */
-  new MutationObserver(() => { const a = $('#pic .ayrg'); if (!a || a.querySelector('.krs')) return; const e = document.createElement('button'); e.className = 'krs'; e.innerHTML = `<b>Bildirimler</b>${S().ik('sag')}`; e.onclick = bildirim; $('.kisl', a).after(e); if (!kurulu) { const f = document.createElement('button'); f.className = 'krs'; f.innerHTML = `<b>Ana ekrana ekle</b>${S().ik('sag')}`; f.onclick = anlat; e.after(f); } const k = $('#pic .ayrg + .kk'); if (k) k.textContent = 'Hatmin, notların ve beğendiklerin yalnız bu telefonda duruyor. Telefon değiştirirken “Kaydını taşı”yı kullan.'; }).observe($('#pic'), { childList: true });
+  new MutationObserver(() => { const a = $('#pic .ayrg'); if (!a || a.querySelector('.krs')) return; const e = document.createElement('button'); e.className = 'krs'; e.innerHTML = `<b>Bildirimler</b>${S().ik('sag')}`; e.onclick = bildirim; $('.kisl', a).after(e); if (!kurulu) { const f = document.createElement('button'); f.className = 'krs'; f.innerHTML = `<b>Uygulama olarak yükle</b>${S().ik('sag')}`; f.onclick = kur; e.before(f); } const k = $('#pic .ayrg + .kk'); if (k) k.textContent = 'Hatmin, notların ve beğendiklerin yalnız bu telefonda duruyor. Telefon değiştirirken “Kaydını taşı”yı kullan.'; }).observe($('#pic'), { childList: true });
 })();
