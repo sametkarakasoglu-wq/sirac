@@ -12,7 +12,7 @@
   if (navigator.serviceWorker?.controller) { let bir = 0; navigator.serviceWorker.addEventListener('controllerchange', () => { if (bir++) return; const a = $('#acilis'); if (a && a.style.display !== 'none' && a.innerHTML) location.reload(); else setTimeout(() => S()?.bil('Yeni sürüm hazır. Uygulamayı kapatıp açınca gelecek'), 800); }); }
   navigator.storage?.persist?.().catch(() => {});
   /* bildirimin "nerede kaldık" diyebilmesi için yer, telefonun içinde saklanır; hiçbir yere gönderilmez */
-  const kutu = () => new Promise((ok, no) => { const r = indexedDB.open('sirac', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const kutu = () => new Promise((ok, no) => { const r = indexedDB.open('sirac-bildirim', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const yaz = async (k, v) => { const d = await kutu(); await new Promise((ok, no) => { const t = d.transaction('k', 'readwrite'); t.objectStore('k').put(v, k); t.oncomplete = ok; t.onerror = no; }); d.close(); };
   const durum = () => { try { if (S()) { const n = S().nerede(), y = n.sonTur === 'meal' ? n.meal : n.sonTur === 'tefsir' ? n.tefsir : n.siradakiYer; yaz('durum', { ad: S().ad(), son: n.sonOkuma || 0, hatim: n.hatimSayfa || 0, tur: n.sonTur || '', yer: n.sonOkuma && y ? [S().sayi(y.sure), y.sure, String(y.ayet).split('-')[0]] : n.acik ? [S().sayi(n.acik.sure), n.acik.sure, String(n.acik.ayet).split('-')[0]] : null }).catch(() => {}); } } catch (e) {} };
   document.addEventListener('visibilitychange', durum); setInterval(durum, 6e4); setTimeout(durum, 6e3);
